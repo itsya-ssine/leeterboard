@@ -36,7 +36,10 @@ jobs:
         run: TURSO_DATABASE_URL="file:./restore-drill.db" npx tsx scripts/migrate.ts
 
       - name: Seed test accounts
-        run: TURSO_DATABASE_URL="file:./restore-drill.db" npx tsx scripts/seed-dev-users.ts
+        # auth.ts requires a strong JWT_SECRET; this throwaway database only needs a random one.
+        run: |
+          export JWT_SECRET="$(openssl rand -hex 32)"
+          TURSO_DATABASE_URL="file:./restore-drill.db" npx tsx scripts/seed-dev-users.ts
 
       - name: Run backup integrity and consistency verification drill
         run: npm run db:verify-backup -- --url file:./restore-drill.db
